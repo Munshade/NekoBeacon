@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="NekoBeacon Icon">
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="#F5EFE6"/>
+
+  <!-- Flat amber-gold beacon signal arcs and origin dot -->
+  <path d="M 218 112 A 54 54 0 0 1 294 112" fill="none" stroke="#F09A2E" stroke-width="14" stroke-linecap="round"/>
+  <path d="M 194 84 A 88 88 0 0 1 318 84" fill="none" stroke="#F09A2E" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="256" cy="134" r="11" fill="#F09A2E"/>
+
+  <!-- Matte charcoal-black cat-eared vinyl disc -->
+  <path d="M 122 250 L 114 140 C 114 132 122 128 129 131 L 210 174 L 160 270 Z" fill="#141316"/>
+  <path d="M 390 250 L 398 140 C 398 132 390 128 383 131 L 302 174 L 352 270 Z" fill="#141316"/>
+  <circle cx="256" cy="306" r="152" fill="#141316"/>
+
+  <!-- Flat amber-gold inner ear accents -->
+  <path d="M 136 226 L 134 156 L 190 186 Z" fill="#F09A2E"/>
+  <path d="M 376 226 L 378 156 L 322 186 Z" fill="#F09A2E"/>
+
+  <!-- Crisp warm-cream vinyl groove arcs -->
+  <path d="M 256 184 A 122 122 0 0 1 378 306" fill="none" stroke="#F5EFE6" stroke-width="10" stroke-linecap="round"/>
+  <path d="M 134 306 A 122 122 0 0 0 256 428" fill="none" stroke="#F5EFE6" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- Amber-gold vinyl center label and cream spindle hole -->
+  <circle cx="256" cy="306" r="56" fill="#F09A2E"/>
+  <circle cx="256" cy="306" r="14" fill="#F5EFE6"/>
+</svg>

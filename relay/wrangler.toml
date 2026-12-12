@@ -1,0 +1,29 @@
+name = "nekobeacon-relay"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[observability]
+enabled = false
+
+[durable_objects]
+bindings = [
+  { name = "PRESENCE_ROOM", class_name = "PresenceRoom" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PresenceRoom"]
+
+# Production hardening (custom domain + Cloudflare Zone WAF):
+# When hosting publicly behind a custom domain, disable *.workers.dev so callers
+# cannot bypass Zone WAF Rate Limiting Rules on /v2/rooms/*/publish and
+# /v2/rooms/*/subscribe, and bind the Worker to your custom domain:
+#
+# workers_dev = false
+# routes = [
+#   { pattern = "relay.example.com", custom_domain = true }
+# ]
+#
+# Configure Cloudflare Zone WAF Rate Limiting Rules at the edge to block floods
+# before Worker/Durable Object billing, and/or set RELAY_ACCESS_KEY via
+# `wrangler secret put RELAY_ACCESS_KEY` for private self-hosted deployments.

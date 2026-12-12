@@ -1,0 +1,6 @@
+-keep class io.github.munshade.nekobeacon.media.MediaSessionAnchorService { *; }
+-keep enum com.google.zxing.** { *; }
+-keepattributes SourceFile,LineNumberTable
+-dontwarn okio.**
+-dontwarn javax.annotation.**
+-dontwarn org.codehaus.mojo.animal_sniffer.**

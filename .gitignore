@@ -1,0 +1,17 @@
+bin/
+*.exe
+*.dat
+.env
+.env.*
+.dev.vars
+node_modules/
+.wrangler/
+dist/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.keystore
+*.jks
+.DS_Store
+Thumbs.db

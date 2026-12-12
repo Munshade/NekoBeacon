@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>NekoBeacon</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #141316;
+      --card: #1c1a1f;
+      --border: #2e2b33;
+      --text: #f5efe6;
+      --muted: #a39d94;
+      --accent: #f09a2e;
+      --ok: #34d399;
+      --warn: #f09a2e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      width: 320px;
+      background: var(--bg);
+      color: var(--text);
+      font: 13px/1.45 system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .title { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 7px; }
+    .title img { width: 20px; height: 20px; border-radius: 5px; }
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #1f2536;
+      color: var(--muted);
+    }
+    .pill.ok { background: rgba(52, 211, 153, 0.14); color: var(--ok); }
+    .pill.warn { background: rgba(251, 191, 36, 0.14); color: var(--warn); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+    .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .track { font-weight: 600; font-size: 13px; }
+    .artist { color: var(--muted); font-size: 12px; }
+    .help-card {
+      display: none;
+      border-color: rgba(251, 191, 36, 0.35);
+      background: rgba(251, 191, 36, 0.08);
+    }
+    .help-card.show { display: block; }
+    .help-card p { margin: 0 0 8px; font-size: 12px; color: #fde68a; }
+    .btn-link {
+      display: inline-block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #141316;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    details {
+      margin-bottom: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    summary {
+      cursor: pointer;
+      font-size: 11px;
+      color: var(--muted);
+      user-select: none;
+    }
+    .value {
+      margin-top: 8px;
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 11px;
+      color: #93c5fd;
+    }
+    button {
+      width: 100%;
+      margin-top: 8px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #1e2433;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button:hover { background: #293145; }
+    .note { font-size: 11px; color: var(--muted); margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title"><img src="icons/icon48.png" alt="" />NekoBeacon</div>
+    <div id="status-pill" class="pill">Checking...</div>
+  </div>
+
+  <div class="card">
+    <div class="label">Current Track</div>
+    <div id="track-title" class="track">Idle</div>
+    <div id="track-artist" class="artist">Open music.youtube.com to broadcast</div>
+  </div>
+
+  <div id="help-card" class="card help-card">
+    <p id="help-text">NekoBeacon desktop app is not running or not installed yet.</p>
+    <a class="btn-link" href="https://github.com/Munshade/NekoBeacon/releases/latest" target="_blank" rel="noopener noreferrer">Download NekoBeacon for Windows</a>
+  </div>
+
+  <details id="dev-details">
+    <summary>Developer / Unpacked Extension Setup</summary>
+    <div id="setup-cmd" class="value"></div>
+    <button id="copy-btn" type="button">Copy Register Command</button>
+  </details>
+
+  <p id="error-text" class="note">Strictly locked to https://music.youtube.com/* (incognito disabled).</p>
+  <script src="popup.js"></script>
+</body>
+</html>

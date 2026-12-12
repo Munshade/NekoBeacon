@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">NekoBeacon</string>
+    <string name="app_subtitle">Private Discord Rich Presence for YouTube Music</string>
+    <string name="listener_label">NekoBeacon Media Anchor</string>
+    <string name="step1_title">1. Notification Access (Media Session Only)</string>
+    <string name="btn_open_notification_settings">Open Notification Access</string>
+    <string name="btn_open_app_info">Open App Info (Android 13+)</string>
+    <string name="restricted_settings_hint">Sideloaded on Android 13+ and toggle is grayed out? Tap the grayed toggle once first, then tap Open App Info above -> 3-dot menu -> Allow restricted settings, and return here.</string>
+    <string name="step2_title">2. Background Reliability</string>
+    <string name="btn_battery_settings">Set Battery to Unrestricted</string>
+    <string name="step3_title">3. Pair With Windows PC</string>
+    <string name="btn_scan_qr">Scan QR Code</string>
+    <string name="btn_unpair">Unpair Device</string>
+    <string name="pause_sharing">Pause sharing</string>
+    <string name="pairing_hint">Paste nekobeacon://pair?v=2... link from PC settings</string>
+    <string name="btn_save_pairing">Save Pairing Link</string>
+    <string name="qr_scanner_hint">Point your camera at the QR code shown in NekoBeacon on your PC</string>
+</resources>

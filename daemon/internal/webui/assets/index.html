@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NekoBeacon Settings</title>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="36" height="36" aria-hidden="true">
+            <rect x="16" y="16" width="480" height="480" rx="112" fill="#F5EFE6"/>
+            <path d="M 218 112 A 54 54 0 0 1 294 112" fill="none" stroke="#F09A2E" stroke-width="14" stroke-linecap="round"/>
+            <path d="M 194 84 A 88 88 0 0 1 318 84" fill="none" stroke="#F09A2E" stroke-width="14" stroke-linecap="round"/>
+            <circle cx="256" cy="134" r="11" fill="#F09A2E"/>
+            <path d="M 122 250 L 114 140 C 114 132 122 128 129 131 L 210 174 L 160 270 Z" fill="#141316"/>
+            <path d="M 390 250 L 398 140 C 398 132 390 128 383 131 L 302 174 L 352 270 Z" fill="#141316"/>
+            <circle cx="256" cy="306" r="152" fill="#141316"/>
+            <path d="M 136 226 L 134 156 L 190 186 Z" fill="#F09A2E"/>
+            <path d="M 376 226 L 378 156 L 322 186 Z" fill="#F09A2E"/>
+            <path d="M 256 184 A 122 122 0 0 1 378 306" fill="none" stroke="#F5EFE6" stroke-width="10" stroke-linecap="round"/>
+            <path d="M 134 306 A 122 122 0 0 0 256 428" fill="none" stroke="#F5EFE6" stroke-width="10" stroke-linecap="round"/>
+            <circle cx="256" cy="306" r="56" fill="#F09A2E"/>
+            <circle cx="256" cy="306" r="14" fill="#F5EFE6"/>
+          </svg>
+        </div>
+        <div>
+          <h1>NekoBeacon</h1>
+          <div class="sub">Zero-bloat Discord Rich Presence companion for YouTube Music</div>
+        </div>
+      </div>
+      <span id="overall-pill" class="pill">Loading...</span>
+    </header>
+
+    <div id="app-id-warning" class="notice">
+      No Discord Application ID is configured yet. Open <strong>Advanced / Self-Hosting</strong> below to set a custom Discord Client ID (official release builds include a default ID automatically).
+    </div>
+
+    <div id="relay-error-banner" class="notice err"></div>
+
+    <section class="card">
+      <h2>
+        <span>Live Status</span>
+        <button id="btn-pause" type="button">Pause Sharing</button>
+      </h2>
+      <div class="grid-2">
+        <div class="stat">
+          <div class="stat-label">Now Playing</div>
+          <div id="now-playing" class="stat-value">Idle</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Connections</div>
+          <div id="conn-summary" class="stat-value">Checking...</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span>Android Phone Sync (Zero-Knowledge E2EE)</span>
+        <span id="phone-pill" class="pill">Not Paired</span>
+      </h2>
+      <div class="row-desc section-desc">
+        Desktop-only usage makes zero cloud requests. Pair your Android phone via QR code to show mobile YouTube Music listening on Discord while away from your browser.
+      </div>
+      <div id="no-relay-notice" class="notice">
+        Configure a relay URL in <strong>Advanced / Self-Hosting</strong> below to pair Android.
+      </div>
+      <div class="actions">
+        <button id="btn-pair" class="primary" type="button">Pair Android Phone</button>
+        <button id="btn-unpair" class="danger hidden" type="button">Unpair / Rotate Keys</button>
+      </div>
+      <div id="qr-panel" class="qr-panel">
+        <div id="qr-status" class="pill warn">Scan with the NekoBeacon Android app</div>
+        <div class="qr-box">
+          <img id="qr-img" class="qr-img" width="240" height="240" alt="Android Pairing QR Code" />
+        </div>
+        <div class="row-desc">Open NekoBeacon on Android, tap <strong>Scan QR Code</strong>, and point your camera here. Keys are saved only after your phone sends its first verified encrypted frame.</div>
+        <div id="qr-uri" class="uri-box"></div>
+        <div class="actions">
+          <button id="btn-copy-uri" type="button">Copy Pairing Link</button>
+          <button id="btn-close-qr" type="button">Cancel / Hide QR</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Companion Setup</h2>
+      <div class="row-desc">
+        Install the browser extension for desktop playback or grab the Android companion APK from GitHub Releases.
+      </div>
+      <div class="links-row">
+        <a class="link-btn" href="https://github.com/Munshade/NekoBeacon/releases/latest" target="_blank" rel="noopener noreferrer">Download Browser Extension (GitHub Releases)</a>
+        <a class="link-btn" href="https://github.com/Munshade/NekoBeacon/releases/latest" target="_blank" rel="noopener noreferrer">Download Android APK (GitHub Releases)</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Preferences</h2>
+      <div class="row">
+        <div>
+          <div class="row-title">Discord Status Display</div>
+          <div class="row-desc">Choose what appears next to "Listening to" in the member list.</div>
+        </div>
+        <select id="sel-display-mode">
+          <option value="1">Artist</option>
+          <option value="2">Track Title</option>
+          <option value="0">App Name (NekoBeacon)</option>
+        </select>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-title">External Cover Art (Apple iTunes)</div>
+          <div class="row-desc">Optional fallback when YouTube Music does not provide artwork. Queries Apple iTunes Search API with artist + track title.</div>
+        </div>
+        <input id="chk-ext-art" type="checkbox" />
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-title">Start with Windows</div>
+          <div class="row-desc">Launch NekoBeacon automatically in the system tray when you sign in.</div>
+        </div>
+        <input id="chk-autostart" type="checkbox" />
+      </div>
+    </section>
+
+    <section class="card">
+      <details id="adv-details">
+        <summary>Advanced / Self-Hosting</summary>
+        <div class="adv-body">
+          <label class="field">
+            Custom Relay URL (leave blank to use built-in release default, if configured)
+            <input id="inp-relay-url" type="text" placeholder="https://relay.example.com" />
+          </label>
+          <div class="field">
+            <div class="field-head">
+              <label for="inp-relay-key">Optional Relay Access Key (only if your self-hosted Worker sets RELAY_ACCESS_KEY)</label>
+              <span id="relay-key-pill" class="pill">Not set</span>
+            </div>
+            <input id="inp-relay-key" type="password" placeholder="Leave blank to keep existing key" />
+            <label id="clear-relay-key-wrap" class="inline-check hidden">
+              <input id="chk-clear-relay-key" type="checkbox" />
+              <span>Clear saved Relay Access Key</span>
+            </label>
+          </div>
+          <label class="field">
+            Custom Discord Application Client ID (optional 17-20 digit override)
+            <input id="inp-discord-id" type="text" placeholder="Leave empty to use built-in default" />
+          </label>
+          <div class="actions">
+            <button id="btn-save-adv" class="primary" type="button">Save Advanced Settings</button>
+          </div>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
