@@ -79,7 +79,7 @@ func BuildSubscribeURL(baseURL string, roomID string, allowInsecureLocal bool) (
 	if err != nil {
 		return "", fmt.Errorf("parse relay url: %w", err)
 	}
-	if u.Host == "" || u.User != nil || u.Opaque != "" || u.RawQuery != "" || u.Fragment != "" {
+	if u.Hostname() == "" || u.User != nil || u.Opaque != "" || u.RawQuery != "" || u.Fragment != "" {
 		return "", errors.New("relay URL must have a valid host without userinfo, opaque data, query, or fragment")
 	}
 	switch strings.ToLower(u.Scheme) {

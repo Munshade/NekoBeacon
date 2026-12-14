@@ -79,20 +79,43 @@
                 android:layout_marginTop="8dp"
                 android:text="@string/btn_open_notification_settings" />
 
-            <Button
-                android:id="@+id/btn_app_info"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/btn_open_app_info" />
-
             <TextView
+                android:id="@+id/tv_restricted_toggle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/restricted_settings_hint"
-                android:textColor="#9CA3AF"
-                android:textSize="12sp" />
+                android:layout_marginTop="10dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:paddingVertical="4dp"
+                android:text="@string/restricted_toggle_closed"
+                android:textColor="#F09A2E"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/restricted_help_box"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="#141316"
+                android:orientation="vertical"
+                android:padding="10dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/restricted_settings_hint"
+                    android:textColor="#9CA3AF"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btn_app_info"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/btn_open_app_info" />
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout

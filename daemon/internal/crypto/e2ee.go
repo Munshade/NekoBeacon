@@ -125,7 +125,7 @@ func IsValidRelayAccessKey(s string) bool {
 func validateStrictHTTPSRelayURL(raw string) (*url.URL, error) {
 	trimmed := strings.TrimRight(strings.TrimSpace(raw), "/")
 	u, err := url.Parse(trimmed)
-	if err != nil || !strings.EqualFold(u.Scheme, "https") || u.Host == "" {
+	if err != nil || !strings.EqualFold(u.Scheme, "https") || u.Hostname() == "" {
 		return nil, errors.New("relayUrl must be a valid https URL")
 	}
 	if u.User != nil || u.Opaque != "" || u.RawQuery != "" || u.Fragment != "" {
@@ -265,11 +265,11 @@ func DecryptEnvelopeForRoom(key []byte, roomID string, env protocol.WireEnvelope
 	if env.V != protocol.ProtocolVersion {
 		return nil, fmt.Errorf("unsupported envelope version: %d", env.V)
 	}
-	nonce, err := base64.RawURLEncoding.DecodeString(env.Nonce)
+	nonce, err := base64.RawURLEncoding.Strict().DecodeString(env.Nonce)
 	if err != nil || len(nonce) != NonceSize {
 		return nil, errors.New("invalid nonce")
 	}
-	ciphertext, err := base64.RawURLEncoding.DecodeString(env.Ciphertext)
+	ciphertext, err := base64.RawURLEncoding.Strict().DecodeString(env.Ciphertext)
 	if err != nil {
 		return nil, errors.New("invalid ciphertext encoding")
 	}

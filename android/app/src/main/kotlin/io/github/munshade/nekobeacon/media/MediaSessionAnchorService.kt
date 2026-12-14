@@ -311,31 +311,31 @@ class MediaSessionAnchorService : NotificationListenerService() {
                 return@withLock false
             }
 
-            seq += 1
-            val track = TrackState(
-                v = 1,
-                source = "android",
-                bootId = bootId,
-                seq = seq,
-                sentAtMs = System.currentTimeMillis(),
-                status = status,
-                title = title,
-                artist = artist,
-                album = album,
-                durationMs = durationMs,
-                positionMs = posMs,
-                videoId = videoId,
-                artworkUrl = artworkUrl,
-            )
-
-            val plaintext = track.toCanonicalJson().toByteArray(Charsets.UTF_8)
-            if (plaintext.size > PayloadEncryptor.MAX_PLAINTEXT_BYTES) {
-                store.setSyncStatus("Sync error: Payload too large")
-                return@withLock false
-            }
-
-            val ttl = if (status == "playing") 300 else 20
             val envelope = try {
+                seq += 1
+                val track = TrackState(
+                    v = 1,
+                    source = "android",
+                    bootId = bootId,
+                    seq = seq,
+                    sentAtMs = System.currentTimeMillis(),
+                    status = status,
+                    title = title,
+                    artist = artist,
+                    album = album,
+                    durationMs = durationMs,
+                    positionMs = posMs,
+                    videoId = videoId,
+                    artworkUrl = artworkUrl,
+                )
+
+                val plaintext = track.toCanonicalJson().toByteArray(Charsets.UTF_8)
+                if (plaintext.size > PayloadEncryptor.MAX_PLAINTEXT_BYTES) {
+                    store.setSyncStatus("Sync error: Payload too large")
+                    return@withLock false
+                }
+
+                val ttl = if (status == "playing") 300 else 20
                 PayloadEncryptor.encrypt(
                     keyBytes,
                     cfg.roomId,
@@ -345,6 +345,8 @@ class MediaSessionAnchorService : NotificationListenerService() {
             } catch (e: Exception) {
                 store.setSyncStatus("Sync error: ${RelayPublisher.safeErrorLabel(e)}")
                 return@withLock false
+            } finally {
+                keyBytes.fill(0)
             }
 
             val res = publisher.publish(cfg, envelope)
@@ -406,6 +408,8 @@ class MediaSessionAnchorService : NotificationListenerService() {
             )
         } catch (_: Exception) {
             return
+        } finally {
+            keyBytes.fill(0)
         }
         val res = publisher.publish(cfg, envelope)
         if (res.isSuccess) {

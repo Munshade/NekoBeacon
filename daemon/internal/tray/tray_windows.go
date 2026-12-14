@@ -62,6 +62,7 @@ const (
 	idMenuModeTrk     = 1006
 	idMenuQuit        = 1007
 	idMenuExternalArt = 1008
+	idMenuAutostart   = 1009
 )
 
 var (
@@ -173,6 +174,7 @@ type State struct {
 	StatusLine      string
 	Paused          bool
 	ExternalArtwork bool
+	Autostart       bool
 	DisplayMode     protocol.DisplayMode
 }
 
@@ -180,6 +182,7 @@ type Callbacks struct {
 	OnOpenSettings      func()
 	OnTogglePause       func()
 	OnToggleExternalArt func()
+	OnToggleAutostart   func()
 	OnDisplayMode       func(protocol.DisplayMode)
 	OnQuit              func()
 }
@@ -362,6 +365,7 @@ func (t *Tray) showMenu() {
 	}
 	appendMenuString(menu, pauseFlags, idMenuToggle, pauseLabel)
 	appendMenuString(menu, menuCheckFlags(state.ExternalArtwork), idMenuExternalArt, "External Cover Art (Apple iTunes)")
+	appendMenuString(menu, menuCheckFlags(state.Autostart), idMenuAutostart, "Start with Windows")
 	procAppendMenuW.Call(menu, mfSeparator, 0, 0)
 
 	appendMenuString(menu, menuCheckFlags(state.DisplayMode == protocol.DisplayModeArtist), idMenuModeArt, "Display: Artist")
@@ -445,6 +449,10 @@ func wndProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
 		case idMenuExternalArt:
 			if t.callbacks.OnToggleExternalArt != nil {
 				go t.callbacks.OnToggleExternalArt()
+			}
+		case idMenuAutostart:
+			if t.callbacks.OnToggleAutostart != nil {
+				go t.callbacks.OnToggleAutostart()
 			}
 		case idMenuModeApp:
 			if t.callbacks.OnDisplayMode != nil {

@@ -399,7 +399,11 @@ func main() {
 			if err != nil {
 				return err
 			}
-			return config.SetAutostart(enabled, exePath)
+			if err := config.SetAutostart(enabled, exePath); err != nil {
+				return err
+			}
+			poke()
+			return nil
 		},
 		StartPairing: func() (string, error) {
 			creds, err := crypto.GenerateRoomCredentials()
@@ -562,6 +566,7 @@ func main() {
 			StatusLine:      statusLine,
 			Paused:          arb.IsPausedSharing(),
 			ExternalArtwork: extArt,
+			Autostart:       config.AutostartEnabled(),
 			DisplayMode:     mode,
 		})
 	}
@@ -570,6 +575,7 @@ func main() {
 		tray.State{
 			DisplayMode:     currentCfg.DisplayMode,
 			ExternalArtwork: currentCfg.ExternalArtworkLookup,
+			Autostart:       config.AutostartEnabled(),
 		},
 		tray.Callbacks{
 			OnOpenSettings: openSettings,
@@ -590,6 +596,20 @@ func main() {
 				cfgMu.Unlock()
 				poke()
 			},
+			OnToggleAutostart: func() {
+				next := !config.AutostartEnabled()
+				exePath, err := os.Executable()
+				if err != nil {
+					return
+				}
+				if err := config.SetAutostart(next, exePath); err != nil {
+					if *consoleMode {
+						log.Printf("toggle autostart failed: %v", err)
+					}
+					return
+				}
+				poke()
+			},
 			OnDisplayMode: func(mode protocol.DisplayMode) {
 				cfgMu.Lock()
 				updated, err := config.UpdateConfig(cfgPath, func(c *config.Config) {
@@ -602,13 +622,16 @@ func main() {
 				poke()
 			},
 			OnQuit: func() {
-				clearDiscord()
 				cancel()
 			},
 		},
 	)
 
-	go syncLoop(ctx, arb, artResolver, discordClient, &cfgMu, &currentCfg, notifyCh, updateTray, *consoleMode)
+	syncDone := make(chan struct{})
+	go func() {
+		defer close(syncDone)
+		syncLoop(ctx, arb, artResolver, discordClient, &cfgMu, &currentCfg, notifyCh, updateTray, *consoleMode)
+	}()
 
 	if firstRun || *openSettingsOnStart || currentCfg.EffectiveDiscordAppID() == "" {
 		go func() {
@@ -625,6 +648,8 @@ func main() {
 	if err := trayApp.Run(); err != nil && *consoleMode {
 		log.Printf("tray loop ended: %v", err)
 	}
+	cancel()
+	<-syncDone
 	clearDiscord()
 }
 

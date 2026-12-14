@@ -51,7 +51,7 @@ func ValidateRelayURL(raw string) (string, error) {
 		}
 	}
 	u, err := url.Parse(trimmed)
-	if err != nil || !strings.EqualFold(u.Scheme, "https") || u.Host == "" {
+	if err != nil || !strings.EqualFold(u.Scheme, "https") || u.Hostname() == "" {
 		return "", errors.New("custom relay URL must be a valid https:// URL")
 	}
 	if u.User != nil || u.Opaque != "" || u.RawQuery != "" || u.Fragment != "" {

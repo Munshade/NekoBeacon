@@ -51,6 +51,7 @@ Name: "{userprograms}\NekoBeacon Settings"; Filename: "{app}\nekobeacon.exe"; Pa
 [Run]
 Filename: "{app}\nekobeacon-setup.exe"; Parameters: "--register-all"; Flags: runhidden waituntilterminated
 Filename: "{app}\nekobeacon-setup.exe"; Parameters: "--autostart on"; Tasks: autostart; Flags: runhidden waituntilterminated
+Filename: "{app}\nekobeacon-setup.exe"; Parameters: "--autostart off"; Tasks: not autostart; Flags: runhidden waituntilterminated
 Filename: "{app}\nekobeacon.exe"; Description: "Launch NekoBeacon now"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]

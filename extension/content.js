@@ -143,6 +143,14 @@
   }
 
   function extractVideoId(currentTitle) {
+    const href = window.location.href;
+    if (href !== lastLocationHref) {
+      lastLocationHref = href;
+      titleForCurrentLocation = currentTitle || "";
+    } else if (!titleForCurrentLocation && currentTitle) {
+      titleForCurrentLocation = currentTitle;
+    }
+
     // Prefer player-bar links and thumbnails over location.search to avoid SPA desync.
     const linkSelectors = [
       "ytmusic-player-bar a.ytp-title-link",
@@ -179,14 +187,6 @@
       if (match && VIDEO_ID_RE.test(match[1])) {
         return match[1];
       }
-    }
-
-    const href = window.location.href;
-    if (href !== lastLocationHref) {
-      lastLocationHref = href;
-      titleForCurrentLocation = currentTitle || "";
-    } else if (!titleForCurrentLocation && currentTitle) {
-      titleForCurrentLocation = currentTitle;
     }
 
     // Avoid returning a stale location.search videoId if the track title changed without a URL change.
@@ -530,7 +530,7 @@
     state.sentAtMs = Date.now();
     try {
       activePort.postMessage({ type: "track_state", payload: state });
-      lastSentKey = `${state.title}|${state.artist}|${state.videoId}|${state.artworkUrl}|${state.durationMs}`;
+      lastSentKey = `${state.title}|${state.artist}|${state.album}|${state.videoId}|${state.artworkUrl}|${state.durationMs}`;
       lastSentStatus = state.status;
       lastSentPosMs = state.positionMs;
       lastSentAtMs = state.sentAtMs;
@@ -541,7 +541,7 @@
 
   function evaluateAndSend(force) {
     const state = readCurrentState();
-    const key = `${state.title}|${state.artist}|${state.videoId}|${state.artworkUrl}|${state.durationMs}`;
+    const key = `${state.title}|${state.artist}|${state.album}|${state.videoId}|${state.artworkUrl}|${state.durationMs}`;
     const now = state.sentAtMs;
 
     if (state.status === "stopped") {

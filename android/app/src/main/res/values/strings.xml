@@ -4,8 +4,10 @@
     <string name="listener_label">NekoBeacon Media Anchor</string>
     <string name="step1_title">1. Notification Access (Media Session Only)</string>
     <string name="btn_open_notification_settings">Open Notification Access</string>
-    <string name="btn_open_app_info">Open App Info (Android 13+)</string>
-    <string name="restricted_settings_hint">Sideloaded on Android 13+ and toggle is grayed out? Tap the grayed toggle once first, then tap Open App Info above -> 3-dot menu -> Allow restricted settings, and return here.</string>
+    <string name="restricted_toggle_closed">Toggle grayed out? (Android 13+ sideload help) ▸</string>
+    <string name="restricted_toggle_open">Toggle grayed out? (Android 13+ sideload help) ▾</string>
+    <string name="btn_open_app_info">Open App Info (Allow Restricted Settings)</string>
+    <string name="restricted_settings_hint">If the Notification Access switch is grayed out, tap it once first, then tap Open App Info below, open the 3-dot menu (top-right), tap Allow restricted settings, and return to Notification Access.</string>
     <string name="step2_title">2. Background Reliability</string>
     <string name="btn_battery_settings">Set Battery to Unrestricted</string>
     <string name="step3_title">3. Pair With Windows PC</string>

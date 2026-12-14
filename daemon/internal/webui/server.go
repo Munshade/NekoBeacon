@@ -449,6 +449,9 @@ func (s *Server) routes(expectedHost, expectedSessionToken string) http.Handler 
 		}
 		svg, err := RenderQRSVG(uri)
 		if err != nil {
+			if s.hooks.DismissPairing != nil {
+				s.hooks.DismissPairing()
+			}
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
@@ -520,6 +523,10 @@ func (s *Server) routes(expectedHost, expectedSessionToken string) http.Handler 
 				return
 			}
 		}
+		s.mu.Lock()
+		s.pairingPending = false
+		s.pairingConfirmed = false
+		s.mu.Unlock()
 		writeJSON(w, s.snapshotStatus())
 	}))
 

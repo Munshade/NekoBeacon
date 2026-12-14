@@ -150,6 +150,55 @@ func registerChromium(extIDs []string) error {
 	return nil
 }
 
+func readExistingFirefoxExtensions(manifestPath string) []string {
+	raw, err := os.ReadFile(manifestPath)
+	if err != nil {
+		return nil
+	}
+	var existing struct {
+		AllowedExtensions []string `json:"allowed_extensions"`
+	}
+	if err := json.Unmarshal(raw, &existing); err != nil {
+		return nil
+	}
+	return existing.AllowedExtensions
+}
+
+func mergeFirefoxExtensions(existingIDs []string, newIDs []string) ([]string, error) {
+	var ids []string
+	seen := make(map[string]struct{})
+
+	for _, raw := range existingIDs {
+		trimmed := strings.TrimSpace(raw)
+		if isValidFirefoxAddonID(trimmed) {
+			if _, dup := seen[trimmed]; !dup {
+				seen[trimmed] = struct{}{}
+				ids = append(ids, trimmed)
+			}
+		}
+	}
+
+	for _, raw := range newIDs {
+		trimmed := strings.TrimSpace(raw)
+		if trimmed == "" {
+			continue
+		}
+		if !isValidFirefoxAddonID(trimmed) {
+			return nil, fmt.Errorf("invalid Firefox/Zen add-on ID %q", trimmed)
+		}
+		if _, dup := seen[trimmed]; dup {
+			continue
+		}
+		seen[trimmed] = struct{}{}
+		ids = append(ids, trimmed)
+	}
+
+	if len(ids) == 0 {
+		return nil, fmt.Errorf("no valid Firefox/Zen add-on ID provided")
+	}
+	return ids, nil
+}
+
 func registerFirefox(extID string) error {
 	id := strings.TrimSpace(extID)
 	if id == "" || strings.EqualFold(id, "default") {
@@ -176,12 +225,18 @@ func registerFirefox(extID string) error {
 	}
 
 	manifestPath := filepath.Join(appDir, nativeHostName+".firefox.json")
+	existingIDs := readExistingFirefoxExtensions(manifestPath)
+	allowedIDs, err := mergeFirefoxExtensions(existingIDs, []string{id})
+	if err != nil {
+		return err
+	}
+
 	manifest := map[string]any{
 		"name":               nativeHostName,
 		"description":        "NekoBeacon Native Messaging Bridge",
 		"path":               nmHostPath,
 		"type":               "stdio",
-		"allowed_extensions": []string{id},
+		"allowed_extensions": allowedIDs,
 	}
 	raw, _ := json.MarshalIndent(manifest, "", "  ")
 	if err := os.WriteFile(manifestPath, raw, 0o600); err != nil {
@@ -196,7 +251,7 @@ func registerFirefox(extID string) error {
 	if setErr != nil {
 		return fmt.Errorf("set registry value HKCU\\%s: %w", firefoxRegPath, setErr)
 	}
-	fmt.Printf("Registered Firefox / Zen Native Messaging host (%s) -> %s\n", id, manifestPath)
+	fmt.Printf("Registered Firefox / Zen Native Messaging host (%d add-on ID(s)) -> %s\n", len(allowedIDs), manifestPath)
 	return nil
 }
 

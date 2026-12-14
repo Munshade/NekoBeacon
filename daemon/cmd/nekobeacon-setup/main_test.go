@@ -31,3 +31,25 @@ func TestMergeChromiumOriginsPreservesExistingCustomIDs(t *testing.T) {
 		t.Fatalf("expected invalid Chromium extension ID to fail")
 	}
 }
+
+func TestMergeFirefoxExtensionsPreservesExistingIDs(t *testing.T) {
+	officialID := "nekobeacon@munshade.github.io"
+	devID := "dev@example.org"
+	guidID := "{12345678-1234-1234-1234-123456789abc}"
+
+	existing := []string{
+		devID,
+		"not a valid id",
+	}
+	merged, err := mergeFirefoxExtensions(existing, []string{officialID, devID, guidID})
+	if err != nil {
+		t.Fatalf("mergeFirefoxExtensions: %v", err)
+	}
+	want := []string{devID, officialID, guidID}
+	if !reflect.DeepEqual(merged, want) {
+		t.Fatalf("merged firefox IDs mismatch:\n got: %v\nwant: %v", merged, want)
+	}
+	if _, err := mergeFirefoxExtensions(existing, []string{"bad id"}); err == nil {
+		t.Fatalf("expected invalid Firefox add-on ID to fail")
+	}
+}

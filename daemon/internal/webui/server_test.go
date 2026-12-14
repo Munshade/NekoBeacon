@@ -321,3 +321,64 @@ func TestIdleAutoShutdownIgnoresStatusPollAndDismissesPendingPairing(t *testing.
 		t.Fatalf("expected idle auto-shutdown to invoke DismissPairing for pending pairing")
 	}
 }
+
+func TestAdvancedSaveClearsPendingPairing(t *testing.T) {
+	srv := NewServer(Hooks{
+		GetStatus: func() StatusSnapshot {
+			return StatusSnapshot{HasEffectiveRelayURL: true}
+		},
+		StartPairing: func() (string, error) {
+			return "nekobeacon://pair?v=2&r=https%3A%2F%2Frelay.example&id=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&p=BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB&sh=CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC&k=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8", nil
+		},
+		UpdateAdvanced: func(relayURL, relayAccessKey string, clearRelayAccessKey bool, discordAppID string) error {
+			return nil
+		},
+	})
+	defer srv.Stop()
+
+	launchURL, err := srv.EnsureRunning()
+	if err != nil {
+		t.Fatalf("EnsureRunning: %v", err)
+	}
+	parsed, _ := url.Parse(launchURL)
+	baseURL := parsed.Scheme + "://" + parsed.Host
+
+	jar, _ := cookiejar.New(nil)
+	client := &http.Client{Jar: jar}
+
+	resp, err := client.Get(launchURL)
+	if err != nil {
+		t.Fatalf("GET /auth: %v", err)
+	}
+	resp.Body.Close()
+
+	pairReq, _ := http.NewRequest(http.MethodPost, baseURL+"/api/pair/start", bytes.NewReader([]byte(`{}`)))
+	pairReq.Header.Set("Origin", baseURL)
+	pairReq.Header.Set("Sec-Fetch-Site", "same-origin")
+	pairReq.Header.Set("Content-Type", "application/json")
+	pairResp, err := client.Do(pairReq)
+	if err != nil {
+		t.Fatalf("POST /api/pair/start: %v", err)
+	}
+	pairResp.Body.Close()
+
+	advReq, _ := http.NewRequest(http.MethodPost, baseURL+"/api/advanced", bytes.NewReader([]byte(`{"relayUrl":"https://relay.example.com"}`)))
+	advReq.Header.Set("Origin", baseURL)
+	advReq.Header.Set("Sec-Fetch-Site", "same-origin")
+	advReq.Header.Set("Content-Type", "application/json")
+	advResp, err := client.Do(advReq)
+	if err != nil {
+		t.Fatalf("POST /api/advanced: %v", err)
+	}
+	defer advResp.Body.Close()
+	if advResp.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on /api/advanced, got %d", advResp.StatusCode)
+	}
+	var snap StatusSnapshot
+	if err := json.NewDecoder(advResp.Body).Decode(&snap); err != nil {
+		t.Fatalf("decode /api/advanced snapshot: %v", err)
+	}
+	if snap.PairingPending || snap.PairingConfirmed {
+		t.Fatalf("expected /api/advanced to clear pending pairing state, got pending=%v confirmed=%v", snap.PairingPending, snap.PairingConfirmed)
+	}
+}

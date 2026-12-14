@@ -22,7 +22,7 @@
     }
 
     const registerFlag = isGecko ? "--register-firefox" : "--register-chromium";
-    cmdString = `"%LOCALAPPDATA%\\Programs\\NekoBeacon\\nekobeacon-setup.exe" ${registerFlag} ${resp.extensionId}`;
+    cmdString = `& "$env:LOCALAPPDATA\\Programs\\NekoBeacon\\nekobeacon-setup.exe" ${registerFlag} ${resp.extensionId}`;
     setupCmd.textContent = cmdString;
 
     if (resp.connected) {

@@ -45,6 +45,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvBatteryStatus: TextView
     private lateinit var tvSyncStatus: TextView
     private lateinit var tvPairingFeedback: TextView
+    private lateinit var tvRestrictedToggle: TextView
+    private lateinit var restrictedHelpBox: View
     private lateinit var switchPause: Switch
     private lateinit var etPairingInput: EditText
     private lateinit var btnUnpair: Button
@@ -102,12 +104,22 @@ class MainActivity : AppCompatActivity() {
         tvBatteryStatus = findViewById(R.id.tv_battery_status)
         tvSyncStatus = findViewById(R.id.tv_sync_status)
         tvPairingFeedback = findViewById(R.id.tv_pairing_feedback)
+        tvRestrictedToggle = findViewById(R.id.tv_restricted_toggle)
+        restrictedHelpBox = findViewById(R.id.restricted_help_box)
         switchPause = findViewById(R.id.switch_pause)
         etPairingInput = findViewById(R.id.et_pairing_input)
         btnUnpair = findViewById(R.id.btn_unpair)
 
         findViewById<Button>(R.id.btn_notification_settings).setOnClickListener {
             openSettingsOrAppInfo(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        }
+
+        tvRestrictedToggle.setOnClickListener {
+            val expanding = restrictedHelpBox.visibility != View.VISIBLE
+            restrictedHelpBox.visibility = if (expanding) View.VISIBLE else View.GONE
+            tvRestrictedToggle.setText(
+                if (expanding) R.string.restricted_toggle_open else R.string.restricted_toggle_closed,
+            )
         }
 
         findViewById<Button>(R.id.btn_app_info).setOnClickListener {
@@ -188,6 +200,12 @@ class MainActivity : AppCompatActivity() {
         } else {
             "Not granted yet"
         }
+        if (enabled) {
+            tvRestrictedToggle.visibility = View.GONE
+            restrictedHelpBox.visibility = View.GONE
+        } else {
+            tvRestrictedToggle.visibility = View.VISIBLE
+        }
 
         val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
         val unrestricted = pm?.isIgnoringBatteryOptimizations(packageName) == true
@@ -237,11 +255,11 @@ class MainActivity : AppCompatActivity() {
 
         uiScope.launch {
             try {
-                store.savePairing(parsed)
                 etPairingInput.text.clear()
-                tvPairingFeedback.text = "Pairing saved securely. Sending handshake..."
+                tvPairingFeedback.text = "Sending verification handshake..."
 
-                // Send an immediate encrypted verification frame so desktop confirms pairing right away.
+                // Send the encrypted verification frame BEFORE persisting to DataStore so it
+                // cannot race with MediaSessionAnchorService's live playback emit and clear a playing track.
                 val cfg = RelayConfig(
                     relayUrl = parsed.relayUrl,
                     roomId = parsed.roomId,
@@ -264,13 +282,18 @@ class MainActivity : AppCompatActivity() {
                     positionMs = 0L,
                 )
                 val keyBytes = PayloadEncryptor.decodeKeyBase64Url(parsed.e2eeKey)
-                val env = PayloadEncryptor.encrypt(
-                    keyBytes,
-                    parsed.roomId,
-                    ping.toCanonicalJson().toByteArray(Charsets.UTF_8),
-                    20,
-                )
+                val env = try {
+                    PayloadEncryptor.encrypt(
+                        keyBytes,
+                        parsed.roomId,
+                        ping.toCanonicalJson().toByteArray(Charsets.UTF_8),
+                        20,
+                    )
+                } finally {
+                    keyBytes.fill(0)
+                }
                 val res = publisher.publish(cfg, env)
+                store.savePairing(parsed)
                 if (res.isSuccess) {
                     store.setSyncStatus("Paired with relay")
                     tvPairingFeedback.text = "Paired with relay! Play a track to sync."

@@ -63,7 +63,7 @@
     let relayLabel = "Phone: Not paired";
     if (s.relayError) {
       relayLabel = "Phone relay: Auth error";
-    } else if (s.pairingPending && !s.phonePaired) {
+    } else if (s.pairingPending) {
       relayLabel = s.relayConnected ? "Phone pairing: Waiting for scan" : "Phone pairing: Connecting...";
     } else if (s.phonePaired) {
       relayLabel = s.relayConnected ? "Phone relay: Connected" : "Phone relay: Connecting...";
@@ -82,12 +82,12 @@
     if (s.relayError && (s.phonePaired || s.pairingPending)) {
       phonePill.textContent = "Relay Error";
       phonePill.className = "pill err";
-    } else if (s.phonePaired) {
-      phonePill.textContent = s.relayConnected ? "Paired (Online)" : "Paired";
-      phonePill.className = "pill ok";
     } else if (s.pairingPending) {
       phonePill.textContent = "Waiting for Scan";
       phonePill.className = "pill warn";
+    } else if (s.phonePaired) {
+      phonePill.textContent = s.relayConnected ? "Paired (Online)" : "Paired";
+      phonePill.className = "pill ok";
     } else {
       phonePill.textContent = "Not Paired";
       phonePill.className = "pill";
@@ -121,6 +121,8 @@
     if (s.pairingConfirmed && el("qr-panel").classList.contains("open")) {
       closeQRPanel();
       toast("Android phone paired and verified!");
+    } else if (!s.pairingPending && !s.pairingConfirmed && el("qr-panel").classList.contains("open")) {
+      closeQRPanel();
     }
   }
 
@@ -229,6 +231,7 @@
       });
       el("inp-relay-key").value = "";
       el("chk-clear-relay-key").checked = false;
+      closeQRPanel();
       renderStatus(s);
       toast("Advanced settings saved");
     } catch (err) {

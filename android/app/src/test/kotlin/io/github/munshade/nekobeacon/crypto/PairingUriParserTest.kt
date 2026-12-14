@@ -102,4 +102,18 @@ class PairingUriParserTest {
             }
         }
     }
+
+    @Test
+    fun normalizesUppercaseSchemeAndHost() {
+        val pubToken = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        val subToken = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+        val subHash = PayloadEncryptor.deriveSubHash(subToken)
+        val roomId = PayloadEncryptor.deriveRoomId(PayloadEncryptor.derivePubHash(pubToken), subHash)
+        val key = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+
+        val upperUri =
+            "nekobeacon://pair?v=2&r=HTTPS%3A%2F%2FRelay.Example.Workers.Dev%2F&id=$roomId&p=$pubToken&sh=$subHash&k=$key"
+        val parsed = PairingUriParser.parse(upperUri)
+        assertEquals("https://relay.example.workers.dev", parsed.relayUrl)
+    }
 }

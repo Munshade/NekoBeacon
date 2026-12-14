@@ -204,3 +204,57 @@ func TestClientReturnsErrorOnDiscordIPCErrorFrame(t *testing.T) {
 		t.Fatalf("expected SetActivity to fail on evt=ERROR")
 	}
 }
+
+func TestClientHandlesPingAndIgnoresMismatchedNonce(t *testing.T) {
+	serverConn, clientConn := net.Pipe()
+	defer serverConn.Close()
+
+	pongReceived := make(chan bool, 1)
+	go func() {
+		// Handshake
+		if _, _, err := ReadFrame(serverConn); err != nil {
+			return
+		}
+		_, _ = serverConn.Write(EncodeFrame(OpcodeFrame, []byte(`{"cmd":"DISPATCH","evt":"READY"}`)))
+
+		// Read SET_ACTIVITY command to extract its real nonce
+		_, cmdBody, err := ReadFrame(serverConn)
+		if err != nil {
+			return
+		}
+		var cmd map[string]any
+		_ = json.Unmarshal(cmdBody, &cmd)
+		nonce, _ := cmd["nonce"].(string)
+
+		// Send an unsolicited PING first
+		_, _ = serverConn.Write(EncodeFrame(OpcodePing, []byte(`{"ping":1}`)))
+		pongOp, _, err := ReadFrame(serverConn)
+		pongReceived <- (err == nil && pongOp == OpcodePong)
+
+		// Send an out-of-band frame with a mismatched nonce, then the real reply
+		_, _ = serverConn.Write(EncodeFrame(OpcodeFrame, []byte(`{"cmd":"DISPATCH","nonce":"other-nonce"}`)))
+		_, _ = serverConn.Write(EncodeFrame(OpcodeFrame, []byte(`{"cmd":"SET_ACTIVITY","nonce":"`+nonce+`"}`)))
+	}()
+
+	client := NewClient("1234567890")
+	client.dialPipe = func(path string, _ time.Duration) (net.Conn, error) {
+		if path != `\\.\pipe\discord-ipc-0` {
+			return nil, net.ErrClosed
+		}
+		return clientConn, nil
+	}
+	defer client.Close()
+
+	err := client.SetActivity(protocol.TrackState{
+		V:      1,
+		Status: protocol.StatusPlaying,
+		Title:  "Track Ping",
+		Artist: "Artist Ping",
+	}, "", protocol.DisplayModeArtist, time.Now())
+	if err != nil {
+		t.Fatalf("SetActivity failed across ping/mismatched-nonce: %v", err)
+	}
+	if ok := <-pongReceived; !ok {
+		t.Fatalf("expected client to reply with OpcodePong to OpcodePing")
+	}
+}

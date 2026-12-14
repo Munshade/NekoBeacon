@@ -149,7 +149,7 @@ async function readBodyCapped(request: Request, maxBytes: number): Promise<Uint8
   return out;
 }
 
-function renderStatusPage(origin: string): Response {
+function renderStatusPage(): Response {
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -183,7 +183,7 @@ function renderStatusPage(origin: string): Response {
   <div class="card">
     <h1><span class="dot"></span>NekoBeacon Zero-Knowledge Relay</h1>
     <p>Stateless, end-to-end encrypted presence relay for NekoBeacon Android-to-PC sync. This server holds no user accounts or persistent playback database, and cannot decrypt playback metadata.</p>
-    <code>${origin}/health</code>
+    <code>GET /health</code>
   </div>
 </body>
 </html>`;
@@ -221,7 +221,7 @@ export default {
       if (isRateLimited("status", clientIP, now)) {
         return Response.json({ error: "Too Many Requests" }, { status: 429 });
       }
-      return renderStatusPage(url.origin);
+      return renderStatusPage();
     }
 
     if (request.method === "GET" && path === "/health") {

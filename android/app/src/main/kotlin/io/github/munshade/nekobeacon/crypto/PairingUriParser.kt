@@ -15,21 +15,36 @@ data class ParsedPairing(
 object PairingUriParser {
     const val MAX_ACCESS_KEY_LENGTH = 256
 
-    fun isValidRelayUrl(rawUrl: String): Boolean {
+    fun normalizeRelayUrl(rawUrl: String): String? {
         val trimmed = rawUrl.trim().trimEnd('/')
-        if (trimmed.isEmpty()) return false
+        if (trimmed.isEmpty()) return null
         return try {
             val uri = URI(trimmed)
-            "https".equals(uri.scheme, ignoreCase = true) &&
-                !uri.isOpaque &&
-                !uri.host.isNullOrBlank() &&
-                uri.rawUserInfo == null &&
-                uri.rawQuery == null &&
-                uri.rawFragment == null
+            if (!"https".equals(uri.scheme, ignoreCase = true) ||
+                uri.isOpaque ||
+                uri.host.isNullOrBlank() ||
+                uri.rawUserInfo != null ||
+                uri.rawQuery != null ||
+                uri.rawFragment != null
+            ) {
+                return null
+            }
+            val normalized = URI(
+                "https",
+                null,
+                uri.host.lowercase(),
+                uri.port,
+                uri.path?.trimEnd('/')?.ifEmpty { null },
+                null,
+                null,
+            )
+            normalized.toString().trimEnd('/')
         } catch (_: Exception) {
-            false
+            null
         }
     }
+
+    fun isValidRelayUrl(rawUrl: String): Boolean = normalizeRelayUrl(rawUrl) != null
 
     fun isValidRelayAccessKey(value: String): Boolean {
         if (value.isEmpty()) return true
@@ -54,10 +69,10 @@ object PairingUriParser {
         val params = parseQuery(uri.rawQuery.orEmpty())
         require(params["v"] == "2") { "Unsupported pairing version" }
 
-        val relayUrl = params["r"].orEmpty().trim().trimEnd('/')
-        require(isValidRelayUrl(relayUrl)) {
-            "Relay URL must be a clean HTTPS URL without credentials, query, or fragment"
-        }
+        val relayUrl = normalizeRelayUrl(params["r"].orEmpty())
+            ?: throw IllegalArgumentException(
+                "Relay URL must be a clean HTTPS URL without credentials, query, or fragment",
+            )
 
         val roomId = params["id"].orEmpty().trim()
         val pubToken = params["p"].orEmpty().trim()

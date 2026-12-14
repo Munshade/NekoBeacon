@@ -37,7 +37,7 @@ data class RelayConfig(
     val pausedSharing: Boolean = false,
 ) {
     fun isComplete(): Boolean {
-        return relayUrl.startsWith("https://") &&
+        return relayUrl.startsWith("https://", ignoreCase = true) &&
             PayloadEncryptor.isValidBase64Url43(roomId) &&
             PayloadEncryptor.isValidBase64Url43(publisherToken) &&
             PayloadEncryptor.isValidBase64Url43(subHash) &&
