@@ -38,8 +38,8 @@
 
 ### Step 1: Install the Windows App
 1. Download **`NekoBeacon-Setup-vX.Y.Z.exe`** from the [**Latest Release**](https://github.com/Munshade/NekoBeacon/releases/latest).
-2. Run the installer (installs per-user, no administrator prompt needed).
-3. NekoBeacon starts in your Windows system tray automatically. Left-click the tray icon anytime to open Settings, or right-click to pause sharing or switch display modes.
+2. Run the installer (installs per-user, no administrator prompt needed; **Start with Windows** is enabled by default and optional).
+3. NekoBeacon starts in your Windows system tray automatically. Left-click the tray icon anytime to open Settings, or right-click to pause sharing, toggle **Start with Windows**, or switch display modes.
 
 <details>
 <summary>Windows SmartScreen warning? How to verify your download</summary>
@@ -53,12 +53,12 @@ Get-FileHash .\NekoBeacon-Setup-vX.Y.Z.exe -Algorithm SHA256
 </details>
 
 ### Step 2: Add the Browser Extension
-- **Chrome, Brave, Edge** *(Vivaldi & Opera also inherit Chrome's native host on most setups)*: Install **NekoBeacon** from the [Chrome Web Store](https://chromewebstore.google.com/detail/aeiicdpkgobmhfknljpcigchjokhefop) *(initial review pending)*.
-- **Firefox & Zen Browser:** Install **NekoBeacon** from Mozilla Add-ons (AMO) *(initial review pending)*.
+- **Chrome, Brave, Edge** *(Vivaldi & Opera also inherit Chrome's native host on most setups)*: Install **NekoBeacon** from the [**Chrome Web Store**](https://chromewebstore.google.com/detail/aeiicdpkgobmhfknljpcigchjokhefop).
+- **Firefox & Zen Browser:** Install **NekoBeacon** from [**Firefox Add-ons (AMO)**](https://addons.mozilla.org/en-US/firefox/addon/nekobeacon/).
 - Open [music.youtube.com](https://music.youtube.com) and hit play. Your Discord status updates automatically.
 
 <details>
-<summary>Installing unpacked before store approval?</summary>
+<summary>Developer / unpacked extension install?</summary>
 
 Download `NekoBeacon-Chromium-vX.Y.Z.zip` from Releases, unzip it, load it via `chrome://extensions` (or `brave://extensions`) with **Developer mode** enabled, copy the 32-character Extension ID, and run once in PowerShell:
 
@@ -79,11 +79,27 @@ Download `NekoBeacon-Chromium-vX.Y.Z.zip` from Releases, unzip it, load it via `
 3. On Windows, click the **NekoBeacon** tray icon -> **Pair Android Phone**, and scan the QR code with your phone.
 
 <details>
+<summary>Android 14–16: "Blocked by Play Protect" with no "Install anyway" button?</summary>
+
+Google Play Protect's **Enhanced Fraud Protection** automatically blocks browser/file-manager sideloaded APKs that declare `BIND_NOTIFICATION_LISTENER_SERVICE` — even clean, open-source apps. Android strictly requires that permission to read YouTube Music's active media session (NekoBeacon ignores all actual notifications at the OS level).
+
+Before installing, you can verify the APK's SHA-256 against `SHA256SUMS.txt` on the release page, then install using any of these options:
+
+1. **ADB from your PC (cleanest, also skips Restricted Settings):**
+   ```powershell
+   adb install NekoBeacon-vX.Y.Z.apk
+   ```
+2. **Obtainium + Shizuku:** Point [Obtainium](https://github.com/ImranR98/Obtainium) at `https://github.com/Munshade/NekoBeacon` with Shizuku enabled to install and auto-update releases cleanly (also skips Restricted Settings).
+3. **Standard browser sideload:** Open **Google Play Store -> profile icon -> Play Protect -> gear icon**, temporarily turn off **Scan apps with Play Protect**, install the APK, and turn Play Protect right back on immediately afterward.
+
+</details>
+
+<details>
 <summary>Android 13–16: "Notification Access" toggle grayed out (Restricted Settings)?</summary>
 
-Android hides Notification Access for sideloaded APKs until you explicitly allow it:
+Android hides Notification Access for browser-sideloaded APKs until you explicitly unlock it *(not needed if you installed via ADB or Shizuku)*:
 1. Tap **Open Notification Access** and tap the grayed-out **NekoBeacon** entry once (this makes the unlock option appear).
-2. Go back to NekoBeacon and tap **Open App Info (Android 13+)**.
+2. Go back to NekoBeacon, expand **Toggle grayed out? (Android 13+ sideload help)**, and tap **Open App Info**.
 3. Tap the **3-dot menu** in the top-right corner -> **Allow restricted settings** -> confirm with PIN/fingerprint.
 4. Return to Notification Access and switch **NekoBeacon** on.
 
