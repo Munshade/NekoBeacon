@@ -2,6 +2,7 @@
   "use strict";
   let currentURI = "";
   let advLoaded = false;
+  let statusEpoch = 0;
 
   const el = (id) => document.getElementById(id);
   const toast = (msg) => {
@@ -130,18 +131,27 @@
     if (document.hidden) {
       return;
     }
+    const epoch = statusEpoch;
     try {
       const s = await api("/api/status");
+      if (epoch !== statusEpoch) {
+        return;
+      }
       renderStatus(s);
     } catch {
+      if (epoch !== statusEpoch) {
+        return;
+      }
       el("overall-pill").textContent = "Disconnected";
       el("overall-pill").className = "pill warn";
     }
   }
 
   el("btn-pause").addEventListener("click", async () => {
+    statusEpoch += 1;
     try {
       const s = await api("/api/toggle-pause", {});
+      statusEpoch += 1;
       renderStatus(s);
     } catch (err) {
       toast("Failed: " + err.message);
@@ -149,8 +159,10 @@
   });
 
   el("sel-display-mode").addEventListener("change", async (e) => {
+    statusEpoch += 1;
     try {
       const s = await api("/api/preferences", { displayMode: Number(e.target.value) });
+      statusEpoch += 1;
       renderStatus(s);
       toast("Display mode updated");
     } catch (err) {
@@ -159,8 +171,10 @@
   });
 
   el("chk-ext-art").addEventListener("change", async (e) => {
+    statusEpoch += 1;
     try {
       const s = await api("/api/preferences", { externalArtwork: e.target.checked });
+      statusEpoch += 1;
       renderStatus(s);
       toast(e.target.checked ? "External cover art enabled" : "External cover art disabled");
     } catch (err) {
@@ -169,8 +183,10 @@
   });
 
   el("chk-autostart").addEventListener("change", async (e) => {
+    statusEpoch += 1;
     try {
       const s = await api("/api/preferences", { autostart: e.target.checked });
+      statusEpoch += 1;
       renderStatus(s);
       toast(e.target.checked ? "Windows startup enabled" : "Windows startup disabled");
     } catch (err) {
@@ -179,8 +195,10 @@
   });
 
   el("btn-pair").addEventListener("click", async () => {
+    statusEpoch += 1;
     try {
       const p = await api("/api/pair/start", {});
+      statusEpoch += 1;
       currentURI = p.pairingUri;
       const qrSrc = p.qrDataUri || ("data:image/svg+xml;base64," + btoa(p.qrSvg));
       el("qr-img").setAttribute("src", qrSrc);
@@ -193,9 +211,11 @@
   });
 
   el("btn-close-qr").addEventListener("click", async () => {
+    statusEpoch += 1;
     closeQRPanel();
     try {
       await api("/api/pair/dismiss", {});
+      statusEpoch += 1;
       await refresh();
     } catch {}
   });
@@ -211,8 +231,10 @@
   });
 
   el("btn-unpair").addEventListener("click", async () => {
+    statusEpoch += 1;
     try {
       const s = await api("/api/pair/unpair", {});
+      statusEpoch += 1;
       closeQRPanel();
       renderStatus(s);
       toast("Phone unpaired and keys cleared");
@@ -222,6 +244,7 @@
   });
 
   el("btn-save-adv").addEventListener("click", async () => {
+    statusEpoch += 1;
     try {
       const s = await api("/api/advanced", {
         relayUrl: el("inp-relay-url").value.trim(),
@@ -229,6 +252,7 @@
         clearRelayAccessKey: el("chk-clear-relay-key").checked,
         discordAppId: el("inp-discord-id").value.trim(),
       });
+      statusEpoch += 1;
       el("inp-relay-key").value = "";
       el("chk-clear-relay-key").checked = false;
       closeQRPanel();

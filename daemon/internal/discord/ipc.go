@@ -354,6 +354,47 @@ func checkIPCResponse(op uint32, body []byte) error {
 	return nil
 }
 
+func readIPCReply(conn net.Conn, expectedNonce string) error {
+	for i := 0; i < 16; i++ {
+		op, body, err := ReadFrame(conn)
+		if err != nil {
+			return err
+		}
+		if op == OpcodePing {
+			if _, err := conn.Write(EncodeFrame(OpcodePong, body)); err != nil {
+				return err
+			}
+			continue
+		}
+		if op == OpcodePong {
+			continue
+		}
+		if op == OpcodeClose {
+			return errors.New("discord closed IPC connection")
+		}
+		var resp ipcResponse
+		if err := json.Unmarshal(body, &resp); err != nil {
+			return fmt.Errorf("invalid discord IPC json: %w", err)
+		}
+		if resp.Evt == "ERROR" {
+			if expectedNonce == "" || resp.Nonce == "" || resp.Nonce == expectedNonce {
+				return fmt.Errorf("discord RPC error %d: %s", resp.Data.Code, resp.Data.Message)
+			}
+			continue
+		}
+		if expectedNonce != "" {
+			if resp.Cmd == "DISPATCH" && resp.Nonce == "" {
+				continue
+			}
+			if resp.Nonce != "" && resp.Nonce != expectedNonce {
+				continue
+			}
+		}
+		return nil
+	}
+	return errors.New("discord IPC exceeded frame limit waiting for reply")
+}
+
 func (c *Client) handshake(conn net.Conn) error {
 	_ = conn.SetDeadline(time.Now().Add(2 * time.Second))
 	defer conn.SetDeadline(time.Time{})
@@ -368,11 +409,7 @@ func (c *Client) handshake(conn net.Conn) error {
 	if _, err := conn.Write(EncodeFrame(OpcodeHandshake, payload)); err != nil {
 		return err
 	}
-	op, body, err := ReadFrame(conn)
-	if err != nil {
-		return err
-	}
-	return checkIPCResponse(op, body)
+	return readIPCReply(conn, "")
 }
 
 func (c *Client) sendCommand(cmd Command) error {
@@ -400,33 +437,5 @@ func (c *Client) sendCommandLocked(cmd Command) error {
 	if _, err := c.conn.Write(EncodeFrame(OpcodeFrame, payload)); err != nil {
 		return err
 	}
-	for i := 0; i < 16; i++ {
-		op, body, err := ReadFrame(c.conn)
-		if err != nil {
-			return err
-		}
-		if op == OpcodePing {
-			if _, err := c.conn.Write(EncodeFrame(OpcodePong, body)); err != nil {
-				return err
-			}
-			continue
-		}
-		if op == OpcodePong {
-			continue
-		}
-		if op == OpcodeClose {
-			return errors.New("discord closed IPC connection")
-		}
-		var resp ipcResponse
-		if err := json.Unmarshal(body, &resp); err == nil {
-			if cmd.Nonce != "" && resp.Nonce != "" && resp.Nonce != cmd.Nonce {
-				continue
-			}
-			if resp.Evt == "ERROR" {
-				return fmt.Errorf("discord RPC error %d: %s", resp.Data.Code, resp.Data.Message)
-			}
-		}
-		return nil
-	}
-	return errors.New("discord IPC exceeded frame limit waiting for command reply")
+	return readIPCReply(c.conn, cmd.Nonce)
 }

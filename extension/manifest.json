@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "NekoBeacon",
   "short_name": "NekoBeacon",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Private, zero-bloat Discord Rich Presence companion for YouTube Music (unofficial, not affiliated with Google or Discord).",
   "incognito": "not_allowed",
   "permissions": [

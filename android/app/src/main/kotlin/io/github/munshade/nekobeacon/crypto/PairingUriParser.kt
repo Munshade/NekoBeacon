@@ -89,7 +89,7 @@ object PairingUriParser {
         val derived = PayloadEncryptor.deriveRoomId(PayloadEncryptor.derivePubHash(pubToken), subHash)
         require(derived == roomId) { "Pairing roomId checksum mismatch" }
 
-        PayloadEncryptor.decodeKeyBase64Url(e2eeKey)
+        PayloadEncryptor.decodeKeyBase64Url(e2eeKey).fill(0)
 
         return ParsedPairing(
             relayUrl = relayUrl,

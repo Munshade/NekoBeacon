@@ -87,6 +87,7 @@ type Server struct {
 	nonces           map[string]time.Time
 	idleGen          uint64
 	idleTimer        *time.Timer
+	pairingGen       uint64
 	pairingPending   bool
 	pairingConfirmed bool
 }
@@ -249,6 +250,7 @@ func (s *Server) shutdown(matchGen bool, gen uint64) {
 	s.sessionToken = ""
 	s.nonces = nil
 	s.idleTimer = nil
+	s.pairingGen++
 	s.pairingPending = false
 	s.pairingConfirmed = false
 	s.mu.Unlock()
@@ -442,6 +444,11 @@ func (s *Server) routes(expectedHost, expectedSessionToken string) http.Handler 
 			http.Error(w, "pairing unavailable", http.StatusServiceUnavailable)
 			return
 		}
+		s.mu.Lock()
+		s.pairingGen++
+		gen := s.pairingGen
+		s.mu.Unlock()
+
 		uri, err := s.hooks.StartPairing()
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
@@ -458,8 +465,10 @@ func (s *Server) routes(expectedHost, expectedSessionToken string) http.Handler 
 		dataURI := "data:image/svg+xml;base64," + base64.StdEncoding.EncodeToString([]byte(svg))
 
 		s.mu.Lock()
-		s.pairingPending = true
-		s.pairingConfirmed = false
+		if s.pairingGen == gen {
+			s.pairingPending = true
+			s.pairingConfirmed = false
+		}
 		s.mu.Unlock()
 
 		writeJSON(w, PairingSession{
@@ -475,6 +484,7 @@ func (s *Server) routes(expectedHost, expectedSessionToken string) http.Handler 
 			return
 		}
 		s.mu.Lock()
+		s.pairingGen++
 		s.pairingPending = false
 		s.pairingConfirmed = false
 		s.mu.Unlock()
@@ -490,6 +500,7 @@ func (s *Server) routes(expectedHost, expectedSessionToken string) http.Handler 
 			return
 		}
 		s.mu.Lock()
+		s.pairingGen++
 		s.pairingPending = false
 		s.pairingConfirmed = false
 		s.mu.Unlock()
@@ -524,6 +535,7 @@ func (s *Server) routes(expectedHost, expectedSessionToken string) http.Handler 
 			}
 		}
 		s.mu.Lock()
+		s.pairingGen++
 		s.pairingPending = false
 		s.pairingConfirmed = false
 		s.mu.Unlock()
